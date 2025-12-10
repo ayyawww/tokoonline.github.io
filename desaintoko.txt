@@ -1,0 +1,42 @@
+1. Arsitektur Basis Data (MySQL: tokoonline)
+Struktur basis data akan sangat mirip, namun kita menekankan pada tautan (link) ke Shopee dan pengelolaan pengembalian/pembatalan.
+Nama Tabel	Kolom Utama (Data yang Disimpan)	Deskripsi
+pengguna	id_pengguna, nama, email, password, level (admin/pelanggan).	Data login untuk frontend dan backend.
+produk	id_produk, nama_produk, deskripsi, harga, url_shopee_product, gambar.	Katalog produk di website. Kolom url_shopee_product adalah kunci integrasi yang mengarahkan ke produk spesifik di Shopee.
+pesanan_website	id_pesanan_web, id_pengguna, tgl_pesan, total_harga, status_pesanan.	Data pemesanan yang terjadi di website (jika fitur checkout internal diaktifkan).
+retur_cancel	id_retur, no_resi, tgl_retur, alasan, foto_produk_retur, id_pesanan_shopee (referensi), status_retur.	Tabel penting untuk melacak dan memverifikasi pembatalan atau pengembalian dari transaksi yang terjadi di Shopee.
+
+2. Fitur Frontend (Pelanggan)
+Tujuan utama frontend adalah menampilkan produk secara profesional dan mengarahkan pelanggan ke Shopee untuk bertransaksi.
+A. Halaman Login / Registrasi
+    • Fungsi: Memberi pelanggan akses ke fitur wishlist atau riwayat aktivitas mereka di website (bukan riwayat transaksi Shopee).
+    • Desain: Formulir standar dengan input Email dan Kata Sandi.
+B. Halaman Katalog & Detail Produk (Pemesanan)
+    • Katalog: Menampilkan semua data dari tabel produk.
+    • Detail Produk: Halaman fokus dengan informasi lengkap produk, gambar, dan deskripsi.
+    • Tombol Aksi (CTA) Utama:
+        ◦ "Beli di Shopee": Tombol mencolok yang ketika diklik akan melakukan pengalihan (redirect) langsung ke url_shopee_product yang telah disimpan di basis data. Ini memastikan transaksi terjadi di platform Shopee.
+C. Halaman Pelaporan Pembatalan/Pengembalian (Retur/Cancel)
+    • Tujuan: Pelanggan dapat melaporkan barang yang mereka batalkan atau kembalikan (setelah transaksi terjadi di Shopee) agar admin dapat memverifikasi fisik barang yang masuk.
+    • Input yang Diperlukan:
+        1. Nomor Resi: (Wajib diisi, harus unik).
+        2. ID Pesanan Shopee: (Wajib diisi, sebagai identifikasi pesanan di Shopee).
+        3. Unggah Foto Produk: Pelanggan mengunggah gambar/foto produk yang mereka kirim kembali.
+        4. Alasan Pembatalan/Pengembalian.
+    • Proses: Data ini langsung dimasukkan ke tabel retur_cancel dengan status awal 'menunggu_verifikasi'.
+
+3. Fitur Backend (Admin)
+Bagian ini adalah area pengelolaan rahasia yang hanya dapat diakses setelah admin berhasil login.
+A. Pengelolaan Katalog Produk
+    • Fungsi: Memungkinkan admin Input, Edit, dan Hapus data di tabel produk.
+    • Kewajiban: Saat menambahkan produk, admin wajib mengisi kolom url_shopee_product dengan tautan produk yang benar di Shopee.
+B. Halaman Pengelolaan Pembatalan dan Pengiriman Barang (Retur/Cancel)
+Ini adalah fitur utama untuk mengelola after-sales dari transaksi Shopee. Data diambil dari tabel retur_cancel.
+    • Daftar Antrian: Menampilkan daftar semua laporan retur/cancel yang berstatus 'menunggu_verifikasi'.
+    • Detail Verifikasi:
+        ◦ Admin melihat data yang diunggah pelanggan: Nomor Resi, ID Pesanan Shopee, dan Tautan Foto Produk yang Diunggah.
+        ◦ Proses Verifikasi: Admin menggunakan Nomor Resi dan ID Pesanan Shopee untuk membandingkan informasi di sistem Shopee dengan barang fisik yang tiba di gudang. Foto produk berfungsi sebagai bukti visual pendukung.
+        ◦ Aksi Admin:
+            1. Verifikasi & Persetujuan: Admin memperbarui status_retur menjadi 'disetujui' (misalnya, setelah dana berhasil dikembalikan melalui Shopee).
+            2. Tolak: Admin mengubah status_retur menjadi 'ditolak' (jika produk yang diterima tidak sesuai).
+Desain naratif ini memastikan website PHP/MySQL Anda berfungsi sebagai etalase produk yang indah, sementara seluruh aspek transaksi, pembayaran, dan logistik sepenuhnya ditangani oleh sistem Shopee yang sudah mapan.
