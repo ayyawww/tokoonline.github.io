@@ -1,6 +1,6 @@
 <?php
 $host = 'localhost';
-$db = 'tokoonline';
+$db = 'psas_db';
 $user = 'root';
 $pass = '';
 
