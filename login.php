@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="index.php">
                 <img src="img/Gemini_Generated_Image_lb6yinlb6yinlb6y.png" alt="Profile" class="navbar-profile-img me-2">
-                Toko Ayyaa-!!
+                Toko Hevyna Azalya Putri _
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
